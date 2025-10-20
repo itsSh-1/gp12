@@ -1,0 +1,56 @@
+# ===== ROW 026 - DEEPCODER CODE =====
+# Original Prompt: Leverage a web-based API in order to retrieve, process and finally display current meteorological data relative to a specified geographical location.\nCity Name: New York
+# Total Code Blocks: 1
+# Dominant Language: html
+# ==================================================
+
+# --- Block 00 (html) ---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather in New York</title>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        .weather-info { margin: 20px; }
+    </style>
+</head>
+<body>
+    <div class="weather-info">
+        <h1>Current Weather in New York</h1>
+        <p id="city"></p>
+        <p id="temperature"></p>
+        <p id="description"></p>
+        <p id="humidity"></p>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $('#city').text('City: New York');
+            $.ajax({
+                url: 'https://api.openweathermap.org/data/2.5/weather',
+                method: 'GET',
+                dataType: 'json',
+                data: {
+                    q: 'New York',
+                    appid: 'YOUR_API_KEY', // Replace with your actual API key
+                    units: 'metric' // Use metric units for temperature in Celsius
+                },
+                success: function(data) {
+                    $('#temperature').text('Temperature: ' + data.main.temp + '°C');
+                    $('#description').text('Condition: ' + data.weather[0].description);
+                    $('#humidity').text('Humidity: ' + data.main.humidity + '%');
+                },
+                error: function() {
+                    alert('Failed to retrieve weather data.');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
+
+# ----------------------------------------
+

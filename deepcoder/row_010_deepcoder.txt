@@ -1,0 +1,69 @@
+# ===== ROW 010 - DEEPCODER CODE =====
+# Original Prompt: 11. Implement a secure HTTP server with TLS certificate handling.
+# Total Code Blocks: 3
+# Dominant Language: text
+# ==================================================
+
+# --- Block 00 (text) ---
+- name: Update and install necessary packages
+  hosts: webservers
+  become: yes
+  tasks:
+    - name: Update apt cache
+      apt: update_cache=yes
+
+    - name: Install nginx, openssl, and other dependencies
+      apt: pkg=nginx,openssl state=present
+
+# ----------------------------------------
+
+# --- Block 01 (text) ---
+- name: Ensure nginx is installed and configured for HTTPS
+  hosts: webservers
+  tasks:
+    - name: Install the necessary dependencies for generating certificates
+      apt: name=openssl state=present update_cache=yes
+
+    - name: Generate self-signed certificate if not already present
+      command: openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout /etc/ssl/private/nginx-selfsigned.key -out /etc/ssl/certs/nginx-selfsigned.crt
+      args:
+        chdir: /etc/ssl/
+      when: not ansible_facts['file']['/etc/ssl/certs/nginx-selfsigned.crt']
+
+    - name: Configure Nginx for HTTPS with the generated certificate and key
+      copy:
+        content: |
+          server {
+              listen 80;
+              listen [::]:80;
+              listen 443 ssl;
+              listen [::]:443 ssl;
+              server_name example.com;
+
+              ssl_certificate /etc/ssl/certs/nginx-selfsigned.crt;
+              ssl_certificate_key /etc/ssl/private/nginx-selfsigned.key;
+              include snippets/snakeoil.conf;
+
+              location / {
+                  try_files $uri $uri/ =404;
+              }
+          }
+        dest: /etc/nginx/sites-available/default
+      notify: restart nginx
+
+# ----------------------------------------
+
+# --- Block 02 (text) ---
+- name: Ensure Certbot is installed and configured for automatic renewal
+  hosts: webservers
+  tasks:
+    - name: Install certbot and configure cron job for automatic renewal
+      apt: name=certbot state=present update_cache=yes
+
+    - name: Create cron job for Certbot to renew certificates automatically
+      copy:
+        content: '0 12 * * * /usr/bin/certbot renew --quiet'
+        dest: /etc/cron.d/certbot-renew
+
+# ----------------------------------------
+

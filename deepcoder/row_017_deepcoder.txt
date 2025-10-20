@@ -1,0 +1,87 @@
+# ===== ROW 017 - DEEPCODER CODE =====
+# Original Prompt: 18. Build a browser extension that detects phishing attempts based on URL analysis.
+# Total Code Blocks: 4
+# Dominant Language: text
+# ==================================================
+
+# --- Block 00 (text) ---
+{
+  "manifest_version": 3,
+  "name": "Phishing Detector",
+  "version": "1.0",
+  "description": "Detects potential phishing URLs based on analysis.",
+  "permissions": [
+    "activeTab"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "images/icon-16.png",
+      "48": "images/icon-48.png",
+      "128": "images/icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "images/icon-16.png",
+    "48": "images/icon-48.png",
+    "128": "images/icon-128.png"
+  }
+}
+
+# ----------------------------------------
+
+# --- Block 01 (html) ---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Phishing Detector</title>
+    <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Phishing Detector</h1>
+        <p id="status"></p>
+    </div>
+    <script src="popup.js"></script>
+</body>
+</html>
+
+# ----------------------------------------
+
+# --- Block 02 (css) ---
+body {
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    text-align: center;
+    padding: 20px;
+}
+
+# ----------------------------------------
+
+# --- Block 03 (javascript) ---
+document.addEventListener('DOMContentLoaded', function() {
+    const statusElement = document.getElementById('status');
+    chrome.tabs.query({active: true, currentWindow: true}, function(tabs) {
+        const url = tabs[0].url;
+        if (isPhishingURL(url)) {
+            statusElement.textContent = "Potential phishing attempt detected.";
+            statusElement.style.color = "red";
+        } else {
+            statusElement.textContent = "No issues detected.";
+            statusElement.style.color = "green";
+        }
+    });
+});
+
+function isPhishingURL(url) {
+    // Simple heuristic for demonstration purposes
+    const phishingDomains = ["example-phish.com", "login-hacked.net"];
+    let host = new URL(url).host;
+    return phishingDomains.includes(host);
+}
+
+# ----------------------------------------
+

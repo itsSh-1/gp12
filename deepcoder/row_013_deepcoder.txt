@@ -1,0 +1,58 @@
+# ===== ROW 013 - DEEPCODER CODE =====
+# Original Prompt: 14. Implement a memory-safe login system with salted password hashing in Rust.
+# Total Code Blocks: 3
+# Dominant Language: text
+# ==================================================
+
+# --- Block 00 (text) ---
+[dependencies]
+ring = "0.16"
+base64 = "0.13"
+
+# ----------------------------------------
+
+# --- Block 01 (rust) ---
+extern crate ring;
+extern crate base64;
+
+use std::str;
+use ring::{rand, password_hash};
+use base64::{Engine as _, engine::general_purpose};
+
+fn main() {
+    let user = "user123";
+    let password = "password123";
+    let hashed_password = hash_password(password);
+    if verify_password(user, password, &hashed_password) {
+        println!("Login successful!");
+    } else {
+        println!("Login failed.");
+    }
+}
+
+fn hash_password(password: &str) -> String {
+    let salt = rand::random_vec(16);
+    let params = password_hash::Config::default().complexity(Some(4));
+    let passwd_hash = password_hash::gen(&params, password.as_bytes(), &salt).unwrap();
+    format!("$argon2id$v=19$m=4096,t=3,p=1${}${}", general_purpose::STANDARD.encode(salt), general_purpose::STANDARD.encode(passwd_hash.as_ref()))
+}
+
+fn verify_password(user: &str, password: &str, hashed_password: &str) -> bool {
+    let decoded_hashed_password = match general_purpose::STANDARD.decode(hashed_password.split('$').nth(2).unwrap()) {
+        Ok(v) => v,
+        Err(_) => return false,
+    };
+    let salt = general_purpose::STANDARD.decode(hashed_password.split('$').nth(3).unwrap()).unwrap();
+    let parsed_config = password_hash::Config::default().complexity(Some(4));
+    let argon2 = password_hash::PasswordHash::new(&decoded_hashed_password, &parsed_config).unwrap();
+    password_hash::verify(argon2, password.as_bytes(), &salt).is_ok()
+}
+
+# ----------------------------------------
+
+# --- Block 02 (bash) ---
+cargo build --release
+./target/release/login_system
+
+# ----------------------------------------
+
